@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAPEN Gatito Químico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Fuentes y estilo base */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7; /* Fondo muy claro */
+            color: #1f2937; /* Texto oscuro */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Contenedor principal con estilo Cute */
+        .arcade-container {
+            width: 100%;
+            max-width: 850px;
+            border: 4px solid #fbcfe8; /* Borde rosa pastel */
+            box-shadow: 0 5px 20px rgba(251, 207, 232, 0.8), inset 0 0 10px rgba(251, 207, 232, 0.5);
+            padding: 25px;
+            background-color: #ffffff; /* Fondo blanco */
+            border-radius: 12px;
+            position: relative;
+        }
+
+        h1 {
+            color: #9333ea; /* Título morado suave */
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+            font-size: 2.25rem;
+            margin-bottom: 20px;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        /* Score Board */
+        .score-board {
+            background-color: #d1fae5; /* Fondo verde menta claro */
+            border: 2px solid #34d399; /* Borde verde menta */
+            color: #065f46;
+            font-size: 1.5rem;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Área de Juego */
+        .question-box {
+            background-color: #fff7ed; /* Fondo crema muy claro */
+            border: 1px solid #fed7aa; /* Borde naranja pálido */
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .question {
+            font-size: 1.75rem;
+            color: #f59e0b; /* Amarillo mostaza suave */
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        /* Inputs */
+        input[type="number"], input[type="text"] {
+            padding: 8px;
+            font-size: 1rem;
+            border: 2px solid #fbcfe8; /* Borde rosa pastel */
+            background-color: #ffffff;
+            color: #1f2937;
+            text-align: center;
+            border-radius: 6px;
+            width: 100%;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #9333ea; /* Morado al enfocar */
+            box-shadow: 0 0 0 2px rgba(147, 51, 234, 0.3);
+        }
+
+        /* Estilo para el input de Símbolo */
+        #input-s {
+            text-transform: uppercase;
+        }
+
+        label {
+            color: #4b5563;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* Botón de Verificación y Toggle */
+        .verify-button, #toggle-table-btn {
+            background-color: #ec4899; /* Botón Rosa fuerte */
+            color: #ffffff;
+            font-size: 1.25rem;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 4px #be185d;
+            transition: all 0.1s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .verify-button {
+            width: 100%;
+        }
+        
+        #toggle-table-btn {
+            font-size: 1rem;
+            padding: 8px 15px;
+            box-shadow: 0 3px #be185d;
+        }
+
+        .verify-button:hover, #toggle-table-btn:hover {
+            background-color: #f472b6;
+        }
+
+        .verify-button:active, #toggle-table-btn:active {
+            box-shadow: 0 1px #be185d;
+            transform: translateY(2px);
+        }
+
+        /* Estilo para el botón de toggle cuando está 'abierto' */
+        .toggle-open {
+            background-color: #10b981 !important; /* Verde menta */
+            color: #ffffff !important;
+            box-shadow: 0 3px #047857;
+        }
+
+
+        /* Mensajes */
+        #message {
+            min-height: 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        /* Tabla de Consulta */
+        .lookup-table-container h2 {
+            color: #9333ea;
+            text-shadow: 0 0 1px rgba(147, 51, 234, 0.5);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            border-top: 2px dashed #fbcfe8;
+            padding-top: 15px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        table {
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        th, td {
+            border: 1px solid #fbcfe8;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #fce7f6; /* Fondo rosa pálido */
+            color: #9333ea;
+            font-weight: bold;
+        }
+
+        /* Pantalla de Victoria */
+        .win-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: #1f2937;
+        }
+
+        .win-message p {
+            font-size: 3.5rem;
+            color: #ec4899;
+            text-shadow: 0 0 5px #fbcfe8;
+            animation: pulse 1.5s infinite alternate;
+            padding: 20px;
+            border: 5px double #fbcfe8;
+            border-radius: 15px;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+
+        /* Confeti (generado por JS) */
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #ec4899; /* Rosa */
+            opacity: 0;
+            animation: fall 5s linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="arcade-container">
+        <h1>🐱 ZAPEN Gatito Químico 🧪</h1>
+        <div class="score-board">
+            Puntuación: <span id="score">0</span> / 3
+        </div>
+
+        <div class="game-area">
+            <div class="question-box">
+                <!-- La pregunta pide el elemento para que el usuario pueda practicar S y A -->
+                <div class="question" id="element-question">
+                    Cargando Elemento...
+                </div>
+                
+                <!-- 6 Campos de entrada para ZAPEN -->
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div class="text-center">
+                        <input type="text" id="input-s" placeholder="H" maxlength="2">
+                        <label>S (Símbolo)</label>
+                    </div>
+                    <div class="text-center">
+                        <input type="number" id="input-z" placeholder="1" min="1" max="20">
+                        <label>Z (Nº Atómico)</label>
+                    </div>
+                    <div class="text-center">
+                        <input type="number" id="input-a" placeholder="1" min="1" max="50">
+                        <label>A (Masa Atómica)</label>
+                    </div>
+                    <div class="text-center">
+                        <input type="number" id="input-p" placeholder="1" min="1" max="20">
+                        <label>P (Protones)</label>
+                    </div>
+                    <div class="text-center">
+                        <input type="number" id="input-e" placeholder="1" min="1" max="20">
+                        <label>E (Electrones)</label>
+                    </div>
+                    <div class="text-center">
+                        <input type="number" id="input-n" placeholder="0" min="0" max="20">
+                        <label>N (Neutrones)</label>
+                    </div>
+                </div>
+
+                <div id="message" class="text-center mt-4"></div>
+            </div>
+
+            <button onclick="checkAnswer()" class="verify-button">¡VERIFICAR RESPUESTA!</button>
+        </div>
+
+        <div class="lookup-table-container">
+            <h2>Tabla de Consulta (Elementos 1-20)</h2>
+            
+            <!-- Botón para mostrar/ocultar la tabla -->
+            <button id="toggle-table-btn" onclick="toggleLookupTable()" class="mt-4 mb-3 w-full p-2">
+                Mostrar Tabla de Consulta
+            </button>
+            
+            <!-- Contenedor de la tabla, oculto por defecto -->
+            <div id="lookup-table-content" style="display: none;">
+                <p class="text-xs text-gray-500 mb-2">Usa esta tabla para encontrar Z (Número Atómico) y A (Masa Atómica) y así calcular N (Neutrones: A-Z).</p>
+                <div class="overflow-x-auto rounded-md">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Símbolo</th>
+                                <th>Z</th>
+                                <th>Masa (A)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lookup-table-body">
+                            <!-- Se rellena con JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla de Victoria -->
+    <div class="win-message" id="win-message">
+        <p>🎉 ¡SÚPER GANADOR GATUNO! 🐾</p>
+        <button onclick="location.reload()" class="mt-8 verify-button">JUGAR DE NUEVO</button>
+    </div>
+
+    <script>
+        // Los primeros 20 elementos, usando las masas atómicas más comunes (isótopos más estables/comunes)
+        const elements = [
+            { name: "Hidrógeno", symbol: "H", Z: 1, A: 1 },
+            { name: "Helio", symbol: "He", Z: 2, A: 4 },
+            { name: "Litio", symbol: "Li", Z: 3, A: 7 },
+            { name: "Berilio", symbol: "Be", Z: 4, A: 9 },
+            { name: "Boro", symbol: "B", Z: 5, A: 11 },
+            { name: "Carbono", symbol: "C", Z: 6, A: 12 },
+            { name: "Nitrógeno", symbol: "N", Z: 7, A: 14 },
+            { name: "Oxígeno", symbol: "O", Z: 8, A: 16 },
+            { name: "Flúor", symbol: "F", Z: 9, A: 19 },
+            { name: "Neón", symbol: "Ne", Z: 10, A: 20 },
+            { name: "Sodio", symbol: "Na", Z: 11, A: 23 },
+            { name: "Magnesio", symbol: "Mg", Z: 12, A: 24 },
+            { name: "Aluminio", symbol: "Al", Z: 13, A: 27 },
+            { name: "Silicio", symbol: "Si", Z: 14, A: 28 },
+            { name: "Fósforo", symbol: "P", Z: 15, A: 31 },
+            { name: "Azufre", symbol: "S", Z: 16, A: 32 },
+            { name: "Cloro", symbol: "Cl", Z: 17, A: 35 }, // Se usa 35 para simplificar N=18
+            { name: "Argón", symbol: "Ar", Z: 18, A: 40 },
+            { name: "Potasio", symbol: "K", Z: 19, A: 39 },
+            { name: "Calcio", symbol: "Ca", Z: 20, A: 40 }
+        ];
+
+        let currentElement = null;
+        let score = 0;
+        let askedElements = [];
+        const WINNING_SCORE = 3;
+
+        // Función para generar colores aleatorios para el confeti
+        function getRandomColor() {
+            // Colores más 'cute'
+            const colors = ['#fbcfe8', '#a7f3d0', '#fde68a', '#9333ea', '#ec4899'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // Función para obtener un elemento aleatorio que no se haya preguntado
+        function getRandomElement() {
+            if (askedElements.length === elements.length) {
+                askedElements = []; // Reiniciar si se han preguntado todos
+            }
+            let availableElements = elements.filter(el => !askedElements.includes(el.symbol));
+            const randomIndex = Math.floor(Math.random() * availableElements.length);
+            return availableElements[randomIndex];
+        }
+
+        // Función para iniciar un nuevo turno
+        function newTurn() {
+            if (score >= WINNING_SCORE) return;
+
+            currentElement = getRandomElement();
+            askedElements.push(currentElement.symbol);
+            
+            // Definiciones ZAPEN
+            currentElement.P = currentElement.Z; // Protones = Z
+            currentElement.E = currentElement.Z; // Electrones = Z (átomo neutro)
+            currentElement.N = currentElement.A - currentElement.Z; // Neutrones = Masa Atómica (A) - Z
+
+            // Se cambia la pregunta para que el usuario ingrese todos los valores de ZAPEN
+            document.getElementById('element-question').textContent = `Completa la tabla ZAPEN para el elemento: ${currentElement.name}`;
+            
+            // Limpiar inputs
+            document.getElementById('input-s').value = '';
+            document.getElementById('input-z').value = '';
+            document.getElementById('input-a').value = '';
+            document.getElementById('input-p').value = '';
+            document.getElementById('input-e').value = '';
+            document.getElementById('input-n').value = '';
+            
+            document.getElementById('message').textContent = '¡Ingresa tus valores!';
+            document.getElementById('message').className = 'text-center mt-4 text-[#1f2937]'; // Color de texto normal
+        }
+        
+        // Función para manejar la pulsación de la tecla Enter
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                checkAnswer();
+            }
+        }
+
+
+        // Función para verificar la respuesta del usuario
+        window.checkAnswer = function() {
+            if (!currentElement) return;
+
+            const S_input = document.getElementById('input-s').value.toUpperCase(); // Símbolo
+            const Z_input = parseInt(document.getElementById('input-z').value);
+            const A_input = parseInt(document.getElementById('input-a').value); // Masa Atómica
+            const P_input = parseInt(document.getElementById('input-p').value);
+            const E_input = parseInt(document.getElementById('input-e').value);
+            const N_input = parseInt(document.getElementById('input-n').value);
+
+            let isCorrect = true;
+            let feedback = [];
+
+            // S: Símbolo
+            if (S_input !== currentElement.symbol) {
+                isCorrect = false;
+                feedback.push(`S (Símbolo): Incorrecto (debe ser ${currentElement.symbol}).`);
+            }
+            // A: Masa Atómica
+            if (A_input !== currentElement.A) {
+                isCorrect = false;
+                feedback.push(`A (Masa Atómica): Incorrecto (debe ser ${currentElement.A}).`);
+            }
+            // 1. Z: Número Atómico
+            if (Z_input !== currentElement.Z) {
+                isCorrect = false;
+                feedback.push(`Z (Nº Atómico): Incorrecto (debe ser ${currentElement.Z}).`);
+            }
+            // 2. P: Protones
+            if (P_input !== currentElement.P) {
+                isCorrect = false;
+                feedback.push(`P (Protones): Incorrecto (debe ser ${currentElement.P}).`);
+            }
+            // 3. E: Electrones (asumiendo átomo neutro)
+            if (E_input !== currentElement.E) {
+                isCorrect = false;
+                feedback.push(`E (Electrones): Incorrecto (debe ser ${currentElement.E} para ser neutro).`);
+            }
+            // 4. N: Neutrones (A-Z)
+            if (N_input !== currentElement.N) {
+                isCorrect = false;
+                feedback.push(`N (Neutrones): Incorrecto (debe ser ${currentElement.N}, calculado como ${currentElement.A} - ${currentElement.Z}).`);
+            }
+
+
+            const messageElement = document.getElementById('message');
+            
+            // La puntuación solo se otorga si Z, P, E, N, S y A son correctos.
+            
+            const coreValuesCorrect = Z_input === currentElement.Z && 
+                                      P_input === currentElement.P && 
+                                      E_input === currentElement.E && 
+                                      N_input === currentElement.N && 
+                                      S_input === currentElement.symbol && 
+                                      A_input === currentElement.A;
+
+
+            if (coreValuesCorrect) {
+                score++;
+                document.getElementById('score').textContent = score;
+                messageElement.textContent = "✅ ¡ZAPEN COMPLETO Y CORRECTO! ¡PUNTO GANADO! 🐾";
+                messageElement.className = 'text-center mt-4 text-[#10b981]'; // Verde menta
+                
+                if (score >= WINNING_SCORE) {
+                    // Final Win: Multiplicador alto de confeti
+                    triggerConfetti(4); 
+                    showWinScreen();
+                } else {
+                    // Normal Win: Confeti moderado
+                    triggerConfetti(1);
+                    // Siguiente pregunta
+                    setTimeout(newTurn, 1500); 
+                }
+            } else {
+                let errorDetails = feedback.join(' ');
+                messageElement.textContent = `❌ ¡FALLASTE! ${errorDetails} 😿`;
+                messageElement.className = 'text-center mt-4 text-[#ef4444]'; // Rojo
+                // Siguiente pregunta después de un breve tiempo para revisar el error
+                setTimeout(newTurn, 4000); 
+            }
+        }
+
+        // MODIFICADA: Función para lanzar confeti con un multiplicador
+        function triggerConfetti(countMultiplier = 1) {
+            const container = document.body;
+            const baseCount = 30; // Confeti base por acierto
+            const totalConfetti = baseCount * countMultiplier;
+
+            for (let i = 0; i < totalConfetti; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                // Posición inicial aleatoria
+                confetti.style.left = `${Math.random() * 100}vw`;
+                confetti.style.top = `${Math.random() * -10}vh`;
+
+                // Propiedades aleatorias
+                confetti.style.backgroundColor = getRandomColor();
+                confetti.style.width = `${Math.random() * 8 + 4}px`;
+                confetti.style.height = `${Math.random() * 8 + 4}px`;
+                confetti.style.borderRadius = `${Math.random() > 0.5 ? '50%' : '0'}`; // Círculos o cuadrados
+
+                // Animación (duración más rápida para el confeti de acierto simple)
+                confetti.style.animationDelay = `${-Math.random() * 5}s`;
+                confetti.style.animationDuration = `${Math.random() * 3 + 4}s`;
+
+                container.appendChild(confetti);
+
+                // Remover el confeti después de que termine la animación
+                confetti.addEventListener('animationend', () => {
+                    confetti.remove();
+                });
+            }
+        }
+
+        // Función para mostrar la pantalla de victoria
+        function showWinScreen() {
+            document.getElementById('win-message').style.display = 'flex';
+            // NOTA: triggerConfetti(4) ya se llama dentro de checkAnswer() al ganar.
+        }
+
+
+        // Función para ocultar/mostrar la tabla de consulta
+        window.toggleLookupTable = function() {
+            const content = document.getElementById('lookup-table-content');
+            const button = document.getElementById('toggle-table-btn');
+
+            if (content.style.display === 'none' || content.style.display === '') {
+                content.style.display = 'block';
+                button.textContent = 'Ocultar Tabla de Consulta';
+                button.classList.add('toggle-open'); // Añadir clase de estilo 'abierto'
+            } else {
+                content.style.display = 'none';
+                button.textContent = 'Mostrar Tabla de Consulta';
+                button.classList.remove('toggle-open'); // Quitar clase de estilo 'abierto'
+            }
+        }
+
+
+        // Rellenar la tabla de consulta
+        function fillLookupTable() {
+            const tbody = document.getElementById('lookup-table-body');
+            elements.forEach(el => {
+                const row = tbody.insertRow();
+                row.insertCell().textContent = el.name;
+                row.insertCell().textContent = el.symbol;
+                row.insertCell().textContent = el.Z;
+                row.insertCell().textContent = el.A; 
+            });
+        }
+
+        // Inicio del juego
+        window.onload = () => {
+            fillLookupTable();
+            newTurn();
+            
+            // Asignar listeners para la tecla Enter
+            document.querySelectorAll('.game-area input').forEach(input => {
+                input.addEventListener('keydown', handleKeyPress);
+            });
+        };
+
+    </script>
+</body>
+</html>
